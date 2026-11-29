@@ -1,12 +1,5 @@
 {
-  "extends": [
-    "config:best-practices"
-  ],
   "packageRules": [
-    {
-      "matchPackageNames": ["connectbot/*", "kruton/*"],
-      "minimumReleaseAge": null
-    },
     {
       "matchManagers": ["gradle"],
       "groupName": "Kotlin and Gradle dependencies"
