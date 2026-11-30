@@ -1,5 +1,5 @@
+import type { FC } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
-import * as React from 'react';
 
 type QRCodeProps = {
   value: string;
@@ -8,7 +8,7 @@ type QRCodeProps = {
   includeMargin?: boolean;
 };
 
-export const QRCode: React.FC<QRCodeProps> = ({
+export const QRCode: FC<QRCodeProps> = ({
   value,
   size = 128,
   level = 'L',
