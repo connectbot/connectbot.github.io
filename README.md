@@ -78,3 +78,5 @@ Test the Google flavor on Android 9–13 with Google Password Manager separately
 An incompatible signed `clientDataJSON` must produce an authentication error;
 never rewrite it. Mocked assertions alone do not establish provider
 interoperability.
+
+<a href="https://blacksmith.sh/"><img src="public/badges/blacksmith-powered-wob.png" alt="CI powered by Blacksmith" width="300"></a>

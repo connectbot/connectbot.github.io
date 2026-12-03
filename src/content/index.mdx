@@ -3,6 +3,7 @@ title: SSH and Mosh client for Android
 searchable: false
 ---
 
+import Image from 'next/image';
 import { ContentSection, DonationCallout, FeatureCard, GuideCard, HelpCallout, HomeHero } from '@/components/landing/Landing';
 
 <HomeHero
@@ -75,3 +76,15 @@ import { ContentSection, DonationCallout, FeatureCard, GuideCard, HelpCallout, H
   description="Find connection fixes, keyboard tips, and ways to ask for help."
   action={{ href: '/bugs/', label: 'Get help' }}
 />
+
+<div style={{ display: 'flex', justifyContent: 'center', marginTop: '2rem' }}>
+  <a href="https://blacksmith.sh/" style={{ display: 'block', width: '300px', maxWidth: '100%' }}>
+    <Image
+      src="/badges/blacksmith-powered-wob.png"
+      alt="CI powered by Blacksmith"
+      width={736}
+      height={252}
+      style={{ width: '100%', height: 'auto' }}
+    />
+  </a>
+</div>
