@@ -471,7 +471,8 @@ html:has(.hero-brand):not([data-brand-docked='true']) a:has(> .navbar-brand) {
 }
 
 .home-section h2,
-.home-help h2 {
+.home-help h2,
+.home-sponsors h2 {
   margin: 0 0 0.75rem;
   font-size: 1.75rem;
   font-weight: 700;
@@ -568,6 +569,32 @@ html:has(.hero-brand):not([data-brand-docked='true']) a:has(> .navbar-brand) {
 
 .home-help p {
   margin-bottom: 0;
+}
+
+.home-sponsors {
+  margin-top: 2rem;
+  padding: 1.5rem 1rem;
+  border: 1px solid #8884;
+  border-radius: 0.875rem;
+  background: #0d1116;
+  color: #fff;
+  text-align: center;
+}
+
+.home-sponsors h2 {
+  margin-bottom: 0;
+}
+
+.home-sponsors a {
+  display: block;
+  width: min(100%, 30rem);
+  margin-inline: auto;
+}
+
+.home-sponsors img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 @media (width < 768px) {

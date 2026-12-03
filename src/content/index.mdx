@@ -77,14 +77,14 @@ import { ContentSection, DonationCallout, FeatureCard, GuideCard, HelpCallout, H
   action={{ href: '/bugs/', label: 'Get help' }}
 />
 
-<div style={{ display: 'flex', justifyContent: 'center', marginTop: '2rem' }}>
-  <a href="https://blacksmith.sh/" style={{ display: 'block', width: '300px', maxWidth: '100%' }}>
+<section className="home-sponsors" aria-labelledby="sponsors-heading">
+  <h2 id="sponsors-heading">Sponsors</h2>
+  <a href="https://blacksmith.sh/">
     <Image
       src="/badges/blacksmith-powered-wob.png"
       alt="CI powered by Blacksmith"
       width={736}
       height={252}
-      style={{ width: '100%', height: 'auto' }}
     />
   </a>
-</div>
+</section>
