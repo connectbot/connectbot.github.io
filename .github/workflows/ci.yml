@@ -34,7 +34,7 @@ jobs:
       - uses: pnpm/action-setup@v6.1.1
 
       - name: Use Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: '26'
           # Deployment inputs must not be restored from shared caches.
@@ -88,7 +88,7 @@ jobs:
         run: python3 scripts/prepare-webauthn.py ${{ matrix.site }}
       - uses: pnpm/action-setup@v6.1.1
       - name: Use Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: '26'
           package-manager-cache: false
