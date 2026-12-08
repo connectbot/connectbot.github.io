@@ -1,12 +1,12 @@
-import { getServerSideSitemap } from 'next-sitemap';
+import { SitemapBuilder } from 'next-sitemap';
 import { guideVideos } from '@/guides/watch';
 
 export const dynamic = 'force-static';
 
 const siteUrl = 'https://connectbot.org';
 
-export async function GET() {
-  return getServerSideSitemap(guideVideos.map(({ guide, variant, path }) => ({
+export function GET() {
+  const entries = guideVideos.map(({ guide, variant, path }) => ({
     loc: new URL(path, siteUrl).href,
     videos: [{
       title: guide.title,
@@ -15,5 +15,9 @@ export async function GET() {
       contentLoc: new URL(variant.mp4, siteUrl),
       duration: Math.round(variant.duration),
     }],
-  })));
+  }));
+
+  return new Response(new SitemapBuilder().buildSitemapXml(entries), {
+    headers: { 'Content-Type': 'text/xml' },
+  });
 }

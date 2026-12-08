@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { guideVideos } from '@/guides/watch';
 
-type WatchPageProps = { params: Promise<{ guide: string }> };
+type WatchPageProps = Readonly<{ params: Promise<{ guide: string }> }>;
 
 export const dynamicParams = false;
 
