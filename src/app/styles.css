@@ -114,6 +114,34 @@ article p {
 @theme {
 }
 
+.guide-watch {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+  text-align: center;
+}
+
+.guide-watch h1 {
+  margin-bottom: 1rem;
+  font-size: clamp(1.5rem, 4vw, 2.25rem);
+  font-weight: 700;
+}
+
+.guide-watch video {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: min(70svh, 42rem);
+  margin: 0 auto;
+  border-radius: 0.75rem;
+  background: #111;
+}
+
+.guide-video-link {
+  color: var(--site-link-color);
+  text-decoration: underline;
+}
+
 .guide-demo {
   margin: 1.5rem 0;
   padding: 1.25rem;

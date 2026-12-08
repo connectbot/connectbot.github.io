@@ -1,6 +1,6 @@
-import type { GuideVariant } from '@/guides/types';
+import Link from 'next/link';
 import guides from '@/guides/en.json';
-import captures from '../../public/guides/index.json';
+import { guideVariants, guideVideos } from '@/guides/watch';
 import { GuideDemo } from './GuideDemo';
 
 export function GuideContent({ id }: { id: string }) {
@@ -8,10 +8,13 @@ export function GuideContent({ id }: { id: string }) {
   if (!guide) {
     throw new Error(`Unknown guide: ${id}`);
   }
+  const video = guideVideos.find(video => video.guide.id === id);
+
   return (
     <>
       <p>{guide.description}</p>
-      <GuideDemo guide={guide} initialVariants={(captures.variants as GuideVariant[]).filter(variant => variant.guide === id)} />
+      {video && <p><Link className="guide-video-link" href={video.path}>Watch the video</Link></p>}
+      <GuideDemo guide={guide} initialVariants={guideVariants.filter(variant => variant.guide === id)} />
     </>
   );
 }
