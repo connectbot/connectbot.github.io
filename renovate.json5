@@ -1,4 +1,5 @@
 {
+  "minimumReleaseAgePackageManagerSync": true,
   "packageRules": [
     {
       "matchManagers": ["gradle"],
