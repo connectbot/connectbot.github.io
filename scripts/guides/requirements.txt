@@ -1,4 +1,4 @@
-uiautomator2==3.9.0
+uiautomator2==3.10.1
 Pillow==13.0.0
 requests==2.34.2
 imageio-ffmpeg==0.8.2
