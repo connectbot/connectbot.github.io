@@ -1,0 +1,88 @@
+---
+title: Post-Quantum SSH on Android with ConnectBot
+description: Check ML-KEM-768/X25519 or SNTRUP761/X25519 key exchange and ML-DSA-44/Ed25519 host keys in ConnectBot 1.12 for Android.
+---
+
+import { JsonLd } from '@/components/JsonLd';
+
+<JsonLd data={{
+  '@type': 'TechArticle',
+  headline: metadata.title,
+  description: metadata.description,
+  url: 'https://connectbot.org/guides/post-quantum-ssh/',
+  author: { '@type': 'Organization', name: 'ConnectBot' },
+}} />
+
+# Post-Quantum SSH on Android with ConnectBot
+
+[ConnectBot](/download/) is an open-source SSH client for Android. ConnectBot 1.12 adds **ML-DSA-44/Ed25519** signatures for server host keys and user authentication on compatible devices and servers. You can use **ML-KEM-768/X25519** or **SNTRUP761/X25519** key exchange with your existing login key or password.
+
+## How do I check my SSH connection?
+
+In an open SSH terminal, open the menu and choose **Connection info**. Under **SSH negotiation details**, compare these two fields with the examples below.
+
+| Field | Example hybrid algorithm | What it does |
+| --- | --- | --- |
+| Key exchange | `mlkem768x25519-sha256` | Combines ML-KEM-768 and X25519 to establish a shared secret for this connection. |
+| Key exchange | `sntrup761x25519-sha512` | Combines Streamlined NTRU Prime (SNTRUP761) and X25519 to establish the shared secret. |
+| Server host key | `ssh-mldsa44-ed25519` | Combines ML-DSA-44 and Ed25519 signatures to verify the server's identity against a trusted key. |
+
+Read the two labels independently. For example, you might see **PQ Hybrid** beside `mlkem768x25519-sha256` and **Classical** beside `ssh-ed25519`. That connection uses hybrid key exchange and a classical server signature. The check mark identifies a post-quantum algorithm. You still need to verify the server’s fingerprint when you first connect.
+
+ConnectBot accepts both `sntrup761x25519-sha512` and `sntrup761x25519-sha512@openssh.com` under **Default** and **Future**. Both names identify the same hybrid exchange and display **PQ Hybrid**. You don’t need to generate a SNTRUP key in the key manager.
+
+Your **login key** proves your identity to the server. It is a separate choice. Neither field tells you which key you used to sign in.
+
+## Why use hybrid cryptography today?
+
+Someone could record encrypted traffic today and try to decrypt it later with a sufficiently powerful quantum computer. Hybrid key exchange helps protect against this risk by combining a classical method with a post-quantum method. Hybrid signatures address a different risk, the future forgery of signatures used to prove identity.
+
+ML-KEM and ML-DSA are standardized in [NIST FIPS 203 (ML-KEM)](https://csrc.nist.gov/pubs/fips/203/final) and [FIPS 204 (ML-DSA)](https://csrc.nist.gov/pubs/fips/204/final). The SSH names above identify specific combinations of algorithms.
+
+## Does my server support it?
+
+[OpenSSH added ML-KEM-768/X25519 in 9.9](https://www.openssh.org/pq.html) and made it the preferred exchange in 10.0. [OpenSSH 10.6](https://www.openssh.org/txt/release-10.6) enabled the current `ssh-mldsa44-ed25519` signature format. Earlier experimental keys with the `@openssh.com` suffix are incompatible.
+
+A server needs a configured hybrid host key to offer that signature. Existing connections may prefer a previously trusted key. Verify new fingerprints with your administrator through a separate trusted channel. Keep your trusted entries if you see an unexpected change and investigate before reconnecting.
+
+### For server administrators
+
+On an OpenSSH server, inspect the effective configuration with `sshd -T` using administrator privileges. Check `kexalgorithms`, `hostkeyalgorithms` and the loaded `hostkey` paths. For hybrid login keys, also check `pubkeyacceptedalgorithms` for the account.
+
+Use your distribution's host key management process to add a supported hybrid key alongside existing keys. Share its fingerprint securely. Keep a recovery session open, validate the configuration with `sshd -t` before reload, then check a separate new connection in ConnectBot. Test older clients before retiring any key.
+
+## Do I need a new login key?
+
+No. You can use hybrid key exchange and verify a hybrid host key while signing in with an existing credential.
+
+To also use a hybrid login key, choose **ML-DSA-44/Ed25519** in the key generator when available. Protect the private key with a passphrase. Add the public key to your account's `authorized_keys` alongside your existing key, select the new key for the host and test a separate session before removing old access. See [choosing SSH keys and biometric protection](/guides/ssh-keys/).
+
+## Can I require post-quantum key exchange?
+
+Search Settings for **SSH cryptographic policy**, or edit one host's **Cryptographic policy** to limit the change to that server.
+
+- **Default** allows hybrid exchange and compatible classical alternatives.
+- **Future** requires hybrid exchange, 256-bit encryption keys and stronger RSA and DH parameters. It can prevent connections to older servers. Classical host keys can still be accepted.
+- **Custom** lets you choose key exchanges and host key algorithms independently. Check that both peers support your choices before restricting them.
+
+Reconnect and check **Connection info** after changing a policy. If negotiation fails, review both the global setting and the host override with your administrator.
+
+## Common questions
+
+### Why are hybrid keys unavailable on my phone?
+
+The installed cryptography provider must support the required operations. The Google build uses Google Play services for provider updates and the open-source build bundles Conscrypt. Key generation and server signature verification have separate capability checks. You may still be able to use hybrid key exchange.
+
+### Does this apply to Mosh?
+
+ConnectBot uses SSH to start Mosh. **SSH bootstrap details** describes that initial connection only. Mosh uses its own protocol for the ongoing session.
+
+### Will I notice a slowdown?
+
+Hybrid keys and signatures exchange more data during setup. The impact depends on the device and network. The negotiated symmetric cipher handles terminal traffic once SSH connects.
+
+## Implementation references
+
+- [ConnectBot SSH negotiation and host verification](https://github.com/connectbot/connectbot/blob/v1.12.0/app/src/main/java/org/connectbot/transport/SSH.kt)
+- [SSH library algorithms](https://github.com/connectbot/cbssh/blob/ab6c23965ce5a2b5e0972aa1fb593f8f49b4dd96/sshlib/src/main/kotlin/org/connectbot/sshlib/crypto/Algorithms.kt)
+- [SSH library policy presets](https://github.com/connectbot/cbssh/blob/ab6c23965ce5a2b5e0972aa1fb593f8f49b4dd96/sshlib/src/main/kotlin/org/connectbot/sshlib/SshCryptoPolicy.kt)

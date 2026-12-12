@@ -45,9 +45,11 @@ const datatypeThin = localFont({
   variable: '--font-datatype-thin',
 });
 
+const description = 'Open-source SSH and Mosh client for Android. Access remote terminals, switch between sessions, and create secure SSH tunnels.';
+
 export const metadata: Metadata = {
-  description:
-    'Open-source SSH and Mosh client for Android. Access remote terminals, switch between sessions, and create secure SSH tunnels.',
+  description,
+  openGraph: { title: 'ConnectBot', description },
   title: {
     absolute: '',
     template: '%s | ConnectBot',
