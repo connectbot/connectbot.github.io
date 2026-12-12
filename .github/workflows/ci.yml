@@ -16,7 +16,7 @@ concurrency:
 jobs:
   lockfile:
     name: Verify Actions lockfile
-    uses: connectbot/actions/.github/workflows/verify-lockfile.yml@cc0b592a30eec76cc6c1e7c969cd70658b77a966 # v0.2.2
+    uses: connectbot/actions/.github/workflows/verify-lockfile.yml@9fd64e1a59fc9499e0c509c8f0114bf885d0c4bd # v0.2.3
 
   build:
     permissions:
