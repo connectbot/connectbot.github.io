@@ -1,10 +1,24 @@
 ---
 title: SSH and Mosh client for Android
+description: ConnectBot is an open-source SSH and Mosh client for Android with hybrid post-quantum SSH, port forwarding and customizable terminals.
 searchable: false
 ---
 
 import Image from 'next/image';
+import { JsonLd } from '@/components/JsonLd';
 import { ContentSection, DonationCallout, FeatureCard, GuideCard, HelpCallout, HomeHero } from '@/components/landing/Landing';
+
+<JsonLd data={{
+  '@type': 'SoftwareApplication',
+  name: 'ConnectBot',
+  description: metadata.description,
+  operatingSystem: 'Android',
+  applicationCategory: 'UtilitiesApplication',
+  url: 'https://connectbot.org/',
+  downloadUrl: 'https://connectbot.org/download/',
+  sameAs: 'https://github.com/connectbot/connectbot',
+  featureList: ['SSH', 'Mosh', 'Hybrid post-quantum SSH', 'Port forwarding'],
+}} />
 
 <HomeHero
   tagline="Your servers, from your phone."
@@ -12,6 +26,8 @@ import { ContentSection, DonationCallout, FeatureCard, GuideCard, HelpCallout, H
   prompt="Already have ConnectBot?"
   action={{ href: '/guides/add-host/', label: 'Connect to your first server' }}
 />
+
+**Post-Quantum SSH is here.** ConnectBot 1.12 supports hybrid post-quantum key exchange and SSH host keys. [Learn how it works →](/guides/post-quantum-ssh/)
 
 <ContentSection
   id="features-heading"
@@ -25,7 +41,8 @@ import { ContentSection, DonationCallout, FeatureCard, GuideCard, HelpCallout, H
   />
   <FeatureCard
     title="Secure connections"
-    description="Sign in with a password or SSH key and create secure tunnels with SSH port forwarding."
+    description="Forward ports and use hybrid SSH on compatible systems. Check for ML-KEM or SNTRUP key exchange and ML-DSA host keys."
+    action={{ href: '/guides/post-quantum-ssh/', label: 'Check your SSH connection' }}
   />
   <FeatureCard
     title="Changing networks"

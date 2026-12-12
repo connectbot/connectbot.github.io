@@ -28,6 +28,7 @@ export const guideGroups = [
   {
     title: 'Security',
     guides: [
+      { slug: 'post-quantum-ssh', title: 'Post-Quantum SSH' },
       { slug: 'verify-installation', title: 'Verify your installation' },
     ],
   },

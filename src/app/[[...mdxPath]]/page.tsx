@@ -11,11 +11,16 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
   const params = await props.params;
   const { metadata } = await importPage(params.mdxPath);
   const path = (params.mdxPath ?? []).map(encodeURIComponent).join('/');
+  const url = path ? `/${path}/` : '/';
   return {
     ...metadata,
+    ...(metadata.description != null && {
+      openGraph: { title: metadata.title, description: metadata.description, url },
+      twitter: { card: 'summary', title: metadata.title, description: metadata.description },
+    }),
     alternates: {
       ...metadata.alternates,
-      canonical: path ? `/${path}/` : '/',
+      canonical: url,
     },
   };
 }

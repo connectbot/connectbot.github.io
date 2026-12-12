@@ -2,6 +2,7 @@
 const config = {
   siteUrl: 'https://connectbot.org',
   generateRobotsTxt: true,
+  autoLastmod: false,
   outDir: './out',
   exclude: ['/icon.png', '/video-sitemap.xml'],
   robotsTxtOptions: {

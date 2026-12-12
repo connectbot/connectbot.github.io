@@ -136,8 +136,6 @@ const config = {
   head: (
     <>
       <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-      <meta property="og:title" content="ConnectBot" />
-      <meta property="og:description" content="Open-source SSH and Mosh client for Android. Access remote terminals, switch between sessions, and create secure SSH tunnels." />
       <meta name="apple-mobile-web-app-title" content="ConnectBot" />
     </>
   ),
