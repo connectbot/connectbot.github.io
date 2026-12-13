@@ -4,6 +4,10 @@ import type { Guide, GuideVariant } from '@/guides/types';
 import { useTheme } from 'next-themes';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
+function watchStepSnapshot() {
+  return window.location.hash.replace(/^#watch-/, '');
+}
+
 function subscribeHydration() {
   return () => {};
 }
@@ -53,21 +57,23 @@ function GuideInstructions({ guide, variant }: { guide: Guide; variant?: GuideVa
 
 export function GuideDemo({ guide, initialVariants }: { guide: Guide; initialVariants: GuideVariant[] }) {
   const { resolvedTheme } = useTheme();
-  const hydrated = useSyncExternalStore(subscribeHydration, () => true, () => false);
+  const initialHash = useSyncExternalStore(subscribeHydration, watchStepSnapshot, () => null);
+  const hydrated = initialHash !== null;
   const [variants, setVariants] = useState(initialVariants);
   const language = useSyncExternalStore(subscribeLanguage, languageSnapshot, () => 'en').toLowerCase();
   const [mode, setMode] = useState('watch');
-  const [stepId, setStepId] = useState(guide.steps[0]?.id ?? '');
+  const [selectedStep, setSelectedStep] = useState<string | null>(null);
+  const stepId = selectedStep ?? guide.steps.find(s => s.id === initialHash)?.id ?? guide.steps[0]?.id ?? '';
   const reducedMotion = useSyncExternalStore(subscribeMotion, motionSnapshot, () => true);
   const [muted, setMuted] = useState(true);
   const [ringVariant, setRingVariant] = useState<string | null>(null);
   const [errorVariant, setErrorVariant] = useState<string | null>(null);
-  const player = useRef<HTMLVideoElement>(null);
-  const panel = useRef<HTMLElement>(null);
-  const pendingSeek = useRef<string | null>(null);
-  const manualPlayback = useRef(false);
-  const advanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const lastVariant = useRef<string | null>(null);
+  const playerRef = useRef<HTMLVideoElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
+  const pendingSeekRef = useRef<string | null>(null);
+  const manualPlaybackRef = useRef(false);
+  const advanceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastVariantRef = useRef<string | null>(null);
   // Match the exported light variant during hydration before applying the site theme.
   const desiredTheme = hydrated && resolvedTheme === 'dark' ? 'dark' : 'light';
   const selectedLanguage = [language, language.split('-')[0], 'en']
@@ -105,58 +111,64 @@ export function GuideDemo({ guide, initialVariants }: { guide: Guide; initialVar
 
   useEffect(() => {
     const followHash = () => {
-      const id = window.location.hash.replace(/^#watch-/, '');
-      if (guide.steps.some(s => s.id === id)) {
-        pendingSeek.current = id;
-        manualPlayback.current = true;
-        player.current?.pause();
-        // Synchronize browser-owned URL state, including the initial deep link.
-        setStepId(id);
+      const id = watchStepSnapshot();
+      if (!guide.steps.some(s => s.id === id)) {
+        return null;
+      }
+      pendingSeekRef.current = id;
+      manualPlaybackRef.current = true;
+      playerRef.current?.pause();
+      panelRef.current?.scrollIntoView({ block: 'nearest' });
+      return id;
+    };
+    const onHashChange = () => {
+      const id = followHash();
+      if (id !== null) {
+        setSelectedStep(id);
         setMode('watch');
-        panel.current?.scrollIntoView({ block: 'nearest' });
       }
     };
     followHash();
-    window.addEventListener('hashchange', followHash);
-    return () => window.removeEventListener('hashchange', followHash);
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
   }, [guide.steps]);
 
   useEffect(() => {
-    const id = pendingSeek.current;
-    const video = player.current;
+    const id = pendingSeekRef.current;
+    const video = playerRef.current;
     if (id !== null && video && video.readyState >= 1 && variant) {
       const target = variant.steps.find(s => s.id === id);
       if (target) {
         video.currentTime = target.startSeconds;
-        pendingSeek.current = null;
+        pendingSeekRef.current = null;
       }
     }
   }, [stepId, variant, mode]);
 
   useEffect(() => {
-    if (lastVariant.current !== null && lastVariant.current !== variant?.id) {
-      if (advanceTimer.current !== null) {
-        clearTimeout(advanceTimer.current);
-        advanceTimer.current = null;
+    if (lastVariantRef.current !== null && lastVariantRef.current !== variant?.id) {
+      if (advanceTimerRef.current !== null) {
+        clearTimeout(advanceTimerRef.current);
+        advanceTimerRef.current = null;
       }
-      manualPlayback.current = true;
-      pendingSeek.current = stepId;
-      player.current?.pause();
+      manualPlaybackRef.current = true;
+      pendingSeekRef.current = stepId;
+      playerRef.current?.pause();
     }
     if (variant) {
-      lastVariant.current = variant.id;
+      lastVariantRef.current = variant.id;
     }
   }, [variant, stepId]);
 
   useEffect(() => {
-    const video = player.current;
+    const video = playerRef.current;
     if (!video || !variant || mode !== 'watch') {
       return;
     }
     const observer = new IntersectionObserver(([entry]) => {
-      if (!entry?.isIntersecting && !manualPlayback.current) {
+      if (!entry?.isIntersecting && !manualPlaybackRef.current) {
         video.pause();
-      } else if (entry?.isIntersecting && !reducedMotion && muted && !manualPlayback.current && pendingSeek.current === null) {
+      } else if (entry?.isIntersecting && !reducedMotion && muted && !manualPlaybackRef.current && pendingSeekRef.current === null) {
         void video.play().catch(() => {});
       }
     }, { threshold: 0.5 });
@@ -166,7 +178,7 @@ export function GuideDemo({ guide, initialVariants }: { guide: Guide; initialVar
 
   useEffect(() => {
     if (reducedMotion) {
-      player.current?.pause();
+      playerRef.current?.pause();
     }
   }, [reducedMotion]);
 
@@ -179,24 +191,24 @@ export function GuideDemo({ guide, initialVariants }: { guide: Guide; initialVar
   }, [ring]);
 
   useEffect(() => () => {
-    if (advanceTimer.current !== null) {
-      clearTimeout(advanceTimer.current);
+    if (advanceTimerRef.current !== null) {
+      clearTimeout(advanceTimerRef.current);
     }
   }, []);
 
   function selectStep(id: string) {
-    if (advanceTimer.current !== null) {
-      clearTimeout(advanceTimer.current);
-      advanceTimer.current = null;
+    if (advanceTimerRef.current !== null) {
+      clearTimeout(advanceTimerRef.current);
+      advanceTimerRef.current = null;
     }
     setRingVariant(null);
-    manualPlayback.current = true;
-    setStepId(id);
+    manualPlaybackRef.current = true;
+    setSelectedStep(id);
     const target = variant?.steps.find(s => s.id === id);
-    if (player.current && target && player.current.readyState >= 1) {
-      player.current.currentTime = target.startSeconds;
+    if (playerRef.current && target && playerRef.current.readyState >= 1) {
+      playerRef.current.currentTime = target.startSeconds;
     } else {
-      pendingSeek.current = id;
+      pendingSeekRef.current = id;
     }
     window.history.replaceState(null, '', `#watch-${id}`);
   }
@@ -207,13 +219,13 @@ export function GuideDemo({ guide, initialVariants }: { guide: Guide; initialVar
 
   return (
     <>
-      <section className="guide-demo" ref={panel} aria-label={`${guide.title} walkthrough`}>
+      <section className="guide-demo" ref={panelRef} aria-label={`${guide.title} walkthrough`}>
         <div className="guide-controls" aria-label="Walkthrough mode">
           <button
             type="button"
             aria-pressed={mode === 'watch'}
             onClick={() => {
-              pendingSeek.current = stepId;
+              pendingSeekRef.current = stepId;
               setMode('watch');
             }}
           >
@@ -223,7 +235,7 @@ export function GuideDemo({ guide, initialVariants }: { guide: Guide; initialVar
             type="button"
             aria-pressed={mode === 'steps'}
             onClick={() => {
-              player.current?.pause();
+              playerRef.current?.pause();
               setMode('steps');
             }}
           >
@@ -233,12 +245,12 @@ export function GuideDemo({ guide, initialVariants }: { guide: Guide; initialVar
             <button
               type="button"
               onClick={() => {
-                manualPlayback.current = true;
+                manualPlaybackRef.current = true;
                 setMuted(false);
-                if (player.current) {
-                  player.current.muted = false;
-                  player.current.loop = false;
-                  void player.current.play().catch(() => {});
+                if (playerRef.current) {
+                  playerRef.current.muted = false;
+                  playerRef.current.loop = false;
+                  void playerRef.current.play().catch(() => {});
                 }
               }}
             >
@@ -252,7 +264,7 @@ export function GuideDemo({ guide, initialVariants }: { guide: Guide; initialVar
               ? (
                   <video
                     key={variant.id}
-                    ref={player}
+                    ref={playerRef}
                     controls
                     playsInline
                     muted={muted}
@@ -263,27 +275,27 @@ export function GuideDemo({ guide, initialVariants }: { guide: Guide; initialVar
                     height={variant.height}
                     aria-label={guide.title}
                     onPointerDown={() => {
-                      manualPlayback.current = true;
+                      manualPlaybackRef.current = true;
                     }}
                     onKeyDown={() => {
-                      manualPlayback.current = true;
+                      manualPlaybackRef.current = true;
                     }}
-                    onVolumeChange={() => setMuted(player.current?.muted ?? true)}
+                    onVolumeChange={() => setMuted(playerRef.current?.muted ?? true)}
                     onError={() => setErrorVariant(variant.id)}
                     onLoadedMetadata={() => {
                       setErrorVariant(null);
-                      const id = pendingSeek.current ?? stepId;
+                      const id = pendingSeekRef.current ?? stepId;
                       const target = variant.steps.find(s => s.id === id);
-                      if (target && player.current) {
-                        player.current.currentTime = target.startSeconds;
+                      if (target && playerRef.current) {
+                        playerRef.current.currentTime = target.startSeconds;
                       }
-                      pendingSeek.current = null;
+                      pendingSeekRef.current = null;
                     }}
                     onTimeUpdate={() => {
-                      const position = player.current?.currentTime ?? 0;
+                      const position = playerRef.current?.currentTime ?? 0;
                       const current = variant.steps.find(s => position >= s.startSeconds && position < s.endSeconds);
                       if (current) {
-                        setStepId(current.id);
+                        setSelectedStep(current.id);
                       }
                     }}
                   >
@@ -309,7 +321,7 @@ export function GuideDemo({ guide, initialVariants }: { guide: Guide; initialVar
                         setRingVariant(variant.id);
                         const next = variant.steps[stepIndex + 1];
                         if (next) {
-                          advanceTimer.current = setTimeout(selectStep, reducedMotion ? 150 : 600, next.id);
+                          advanceTimerRef.current = setTimeout(selectStep, reducedMotion ? 150 : 600, next.id);
                         }
                       }}
                     >

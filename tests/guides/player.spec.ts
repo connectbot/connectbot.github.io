@@ -66,6 +66,13 @@ test('chapter links seek while remaining paused, including direct links', async 
 
   await expect.poll(async () => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeCloseTo(2, 1);
   await expect(page.getByRole('button', { name: /Find the Keyboard section/ })).toHaveAttribute('aria-current', 'step');
+
+  await page.getByRole('button', { name: 'Step through', exact: true }).click();
+  await page.locator('a[href="#watch-open-settings"]').click();
+
+  await expect(page.getByRole('button', { name: 'Watch', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(async () => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeCloseTo(1, 1);
+  await expect.poll(async () => video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
 });
 
 test('site preferences preserve the step; tours support keyboard navigation', async ({ page }) => {

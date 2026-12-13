@@ -30,9 +30,9 @@ function faceOpacity(item: Item, active: number, enabled: boolean): number {
   return enabled && item.visible ? opacity : opacity * 0.35 / 0.85;
 }
 function KeyFace({ item, macros, active, enabled }: Readonly<{ item: Item; macros: Macro[]; active: number; enabled: boolean }>) {
-  const text = useRef<HTMLSpanElement>(null);
+  const textRef = useRef<HTMLSpanElement>(null);
   useEffect(() => {
-    const span = text.current;
+    const span = textRef.current;
     if (!span?.parentElement) {
       return;
     }
@@ -59,7 +59,7 @@ function KeyFace({ item, macros, active, enabled }: Readonly<{ item: Item; macro
   const icon = item.kind !== 'macro' && ['arrow_up', 'arrow_down', 'arrow_left', 'arrow_right', 'paste', 'text_input', 'toggle_ime'].includes(item.target);
   return (
     <span className={`kb-face kb-state-${active}`} style={style}>
-      {icon ? <KeyIcon target={item.target} active={!!active} /> : <span ref={text} className="kb-face-label">{label(item, macros)}</span>}
+      {icon ? <KeyIcon target={item.target} active={!!active} /> : <span ref={textRef} className="kb-face-label">{label(item, macros)}</span>}
     </span>
   );
 }
@@ -137,13 +137,13 @@ function KeyboardButton({ item, rect, region, items, macros, layer, editing, sel
   onPress?: (item: Item) => void;
   onMove?: (id: string, row: number, column: number) => void;
 }>) {
-  const gesture = useRef<Gesture | null>(null);
-  const suppressClick = useRef(false);
+  const gestureRef = useRef<Gesture | null>(null);
+  const suppressClickRef = useRef(false);
   const cleanup = () => {
-    clearGesture(gesture.current);
-    gesture.current = null;
+    clearGesture(gestureRef.current);
+    gestureRef.current = null;
   };
-  useEffect(() => () => clearGesture(gesture.current), []);
+  useEffect(() => () => clearGesture(gestureRef.current), []);
   const enabled = supported(item, items, macros);
   const active = activeLevel(item, items, layer, testState);
   const defaultRepeat = item.kind === 'key' && item.target.startsWith('arrow_');
@@ -153,21 +153,21 @@ function KeyboardButton({ item, rect, region, items, macros, layer, editing, sel
       return;
     }
     cleanup();
-    suppressClick.current = false;
+    suppressClickRef.current = false;
     const current: Gesture = { x: event.clientX, y: event.clientY, moved: false };
-    gesture.current = current;
+    gestureRef.current = current;
     if (editing) {
       event.currentTarget.setPointerCapture(event.pointerId);
     }
     if (repeating) {
       startRepeating(current, () => {
         onPress?.(item);
-        suppressClick.current = true;
+        suppressClickRef.current = true;
       });
     }
   };
   const pointerMove = (event: PointerEvent<HTMLButtonElement>) => {
-    const current = gesture.current;
+    const current = gestureRef.current;
     if (!current || !editing || !onMove) {
       return;
     }
@@ -176,7 +176,7 @@ function KeyboardButton({ item, rect, region, items, macros, layer, editing, sel
     }
   };
   const pointerUp = (event: PointerEvent<HTMLButtonElement>) => {
-    const current = gesture.current;
+    const current = gestureRef.current;
     if (current?.moved && editing && onMove) {
       const scale = event.currentTarget.getBoundingClientRect().width / Math.max(1, rect.width);
       const dx = (event.clientX - current.x) / scale;
@@ -184,7 +184,7 @@ function KeyboardButton({ item, rect, region, items, macros, layer, editing, sel
       const row = Math.max(0, Math.round(item.row + dy / Math.max(1, region.cellHeight)));
       const column = Math.max(0, Math.round(item.column + dx / Math.max(1, region.width / Math.max(1, region.columns))));
       onMove(item.id, row, column);
-      suppressClick.current = true;
+      suppressClickRef.current = true;
     }
     cleanup();
   };
@@ -213,8 +213,8 @@ function KeyboardButton({ item, rect, region, items, macros, layer, editing, sel
       disabled={!editing && !enabled}
       style={{ left: rect.x, top: rect.y, width: rect.width, height: rect.height, touchAction: editing && onMove ? 'none' : 'manipulation' }}
       onClick={() => {
-        if (suppressClick.current) {
-          suppressClick.current = false;
+        if (suppressClickRef.current) {
+          suppressClickRef.current = false;
           return;
         }
         onPress?.(item);
