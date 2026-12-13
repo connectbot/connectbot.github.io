@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { useEffect, useRef } from 'react';
+import logo from '@/public/logo.png';
 
 /** Move the homepage wordmark into its reserved navigation position on scroll. */
 export function HeroBrand() {
@@ -59,11 +60,11 @@ export function HeroBrand() {
   return (
     <>
       <div ref={heroRef} className="hero-brand">
-        <Image src="/logo.png" alt="" width={96} height={96} />
+        <Image src={logo} alt="" width={96} height={96} />
         <h1>ConnectBot</h1>
       </div>
       <div ref={movingRef} className="moving-brand" aria-hidden="true">
-        <Image src="/logo.png" alt="" width={96} height={96} />
+        <Image src={logo} alt="" width={96} height={96} />
         <span>ConnectBot</span>
       </div>
     </>

@@ -1,10 +1,11 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import logo from '@/public/logo.png';
 
 const config = {
   logo: (
     <div className="navbar-brand">
-      <Image src="/logo.png" alt="ConnectBot logo" width={32} height={32} preload />
+      <Image src={logo} alt="ConnectBot logo" width={32} height={32} preload />
       <span>ConnectBot</span>
     </div>
   ),
