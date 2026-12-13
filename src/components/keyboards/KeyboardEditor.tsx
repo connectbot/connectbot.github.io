@@ -232,9 +232,9 @@ export function KeyboardEditor() {
   const [ready, setReady] = useState(false);
   const [recovery, setRecovery] = useState<string | null>(null);
   const [storageError, setStorageError] = useState('');
-  const stage = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const [availableWidth, setAvailableWidth] = useState(700);
-  const exported = useRef<{ key: string; source: string } | null>(null);
+  const exportedRef = useRef<{ key: string; source: string } | null>(null);
   const source = serialize(config);
   const errors = validate(config, layout.id);
   const warn = warnings(config, layout.id);
@@ -259,7 +259,7 @@ export function KeyboardEditor() {
     setJsonDraft(null);
   };
   useEffect(() => {
-    const element = stage.current;
+    const element = stageRef.current;
     if (!element) {
       return;
     }
@@ -404,10 +404,10 @@ export function KeyboardEditor() {
       return;
     }
     const key = `${source}:${layout.id}:${preserve}`;
-    if (exported.current?.key !== key) {
-      exported.current = { key, source: serialize(config, layout.id, !preserve) };
+    if (exportedRef.current?.key !== key) {
+      exportedRef.current = { key, source: serialize(config, layout.id, !preserve) };
     }
-    downloadJson(exported.current.source, `${slugify(layout.name)}.json`);
+    downloadJson(exportedRef.current.source, `${slugify(layout.name)}.json`);
     setNotice('Downloaded. In ConnectBot, use Import Hosts, then choose the layout in Settings → Terminal keyboard.');
   };
   const importFile = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -734,7 +734,7 @@ export function KeyboardEditor() {
                 {layout.fitToWidth ? 'Fitted to width' : 'Fixed-size keys'}
                 <span>{mode === 'edit' ? 'Click to edit · drag to an empty cell' : 'Click keys to test · actions appear below'}</span>
               </p>
-              <div className="kb-stage" ref={stage}>
+              <div className="kb-stage" ref={stageRef}>
                 <div className="kb-device-space" style={{ width: width * scale, height: height * scale }}>
                   <div className={`kb-device kb-theme-${theme}`} data-testid="device-preview" data-width={width} data-height={height} style={{ width, height, transform: `scale(${scale})` }}>
                     <div className="kb-terminal">
