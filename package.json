@@ -39,7 +39,7 @@
     "@commitlint/cli": "21.3.0",
     "@commitlint/config-conventional": "21.3.0",
     "@commitlint/types": "21.3.0",
-    "@eslint-react/eslint-plugin": "5.30.8",
+    "@eslint-react/eslint-plugin": "5.30.9",
     "@next/bundle-analyzer": "16.5.1",
     "@next/eslint-plugin-next": "16.5.1",
     "@playwright/test": "1.66.0",
