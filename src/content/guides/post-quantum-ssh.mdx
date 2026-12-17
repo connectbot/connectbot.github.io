@@ -71,7 +71,15 @@ Reconnect and check **Connection info** after changing a policy. If negotiation 
 
 ### Why are hybrid keys unavailable on my phone?
 
-The installed cryptography provider must support the required operations. The Google build uses Google Play services for provider updates and the open-source build bundles Conscrypt. Key generation and server signature verification have separate capability checks. You may still be able to use hybrid key exchange.
+If post-quantum keys are greyed out in the Google Play build, check for a **Google Play system update** even if Android shows a green check mark.
+
+1. Open **Settings → Security and privacy → Updates → Google Play system update**. If the menus differ, search Settings for **Google Play system update**.
+2. Install any available update and restart your phone if prompted.
+3. Reopen ConnectBot and check the key generator again.
+
+To check the **Google Play services** version, open **Settings → Apps → Google Play services** and scroll to the bottom of the app info screen. You may need to tap **See all apps** first. [A system update can enable hybrid keys without changing that version number](https://github.com/connectbot/connectbot/issues/2789#issuecomment-7820560402).
+
+ConnectBot enables key generation only when the cryptography provider supports it. The Google build uses Google Play services for provider updates and the open-source build bundles Conscrypt. ConnectBot checks server signature verification separately. You may still be able to use hybrid key exchange.
 
 ### Does this apply to Mosh?
 
