@@ -50,7 +50,7 @@
     "eslint": "10.17.0",
     "eslint-plugin-format": "2.0.1",
     "eslint-plugin-jsx-a11y-x": "0.2.1",
-    "eslint-plugin-playwright": "2.12.2",
+    "eslint-plugin-playwright": "2.12.3",
     "eslint-plugin-react-hooks": "7.1.1",
     "eslint-plugin-react-refresh": "0.5.8",
     "knip": "6.53.0",
