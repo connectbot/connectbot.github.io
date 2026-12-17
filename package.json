@@ -44,7 +44,7 @@
     "@next/eslint-plugin-next": "16.5.1",
     "@playwright/test": "1.66.0",
     "@types/node": "26.6.12",
-    "@types/react": "19.3.3",
+    "@types/react": "19.3.4",
     "@typescript/native": "npm:typescript@7.0.2",
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "10.17.0",
