@@ -1,0 +1,66 @@
+---
+title: Fix “No matching KEX algorithm” in ConnectBot’s SSH cryptographic policy
+description: Fix “No matching KEX algorithm” in ConnectBot. Check the server’s list and allow diffie-hellman-group14-sha1 for one host if an upgrade is unavailable.
+---
+
+# Edit the SSH cryptographic policy
+
+In ConnectBot 1.12, a policy controls which algorithms and minimum key sizes SSH can use.
+
+## How do I fix “No matching KEX algorithm” in ConnectBot?
+
+ConnectBot and the SSH server couldn’t agree on a key exchange (KEX) algorithm. This happens before login, so changing your password or generating a new SSH key won’t help.
+
+Look at the **Server** list at the end of the error. For example:
+
+```text
+No matching KEX algorithm. Client: mlkem768x25519-sha256, …,
+Server: [diffie-hellman-group-exchange-sha1, diffie-hellman-group14-sha1, diffie-hellman-group1-sha1]
+```
+
+This server offers only SHA-1 exchanges. Ask the administrator to enable a modern key exchange or update the router’s firmware first.
+
+If you can’t upgrade yet and **Server** lists `diffie-hellman-group14-sha1`, [append it for this host only](#allow-group14-sha1-for-one-router). You can keep the global policy unchanged. If the server doesn’t list that exact name, adding it won’t fix the error.
+
+## Choose a global policy
+
+1. From the Host List, open the three-dot menu and choose **Settings**.
+2. Under **Security**, tap **SSH cryptographic policy**.
+3. Open **Cryptographic policy**, choose a preset and tap **Save**.
+
+This affects every host set to **Use global setting** on its next connection.
+
+| Policy | When to use it |
+| --- | --- |
+| Default | Keep ConnectBot’s recommended algorithms and minimum key sizes. |
+| Future | Require [post-quantum hybrid key exchange](/guides/post-quantum-ssh/) and stronger key sizes on compatible servers. |
+| FIPS algorithms | Restrict algorithm choices. This setting alone does not establish FIPS validation. |
+| Legacy | Allow a broader range of older algorithms and smaller keys. Prefer a narrower exception when you know which algorithm is missing. |
+| Custom | Start from Default and adjust individual algorithm lists or minimum key sizes. |
+
+## Override the policy for one host
+
+1. In the Host List, tap the three dots beside a [saved SSH host](/guides/add-host/) and choose **Edit host**.
+2. Tap **Show advanced options** and scroll to **Cryptographic policy**.
+3. Choose a policy and tap the **Save host** check mark.
+
+**Use global setting** tracks changes in Settings. Choosing **Default** explicitly keeps this host on ConnectBot’s recommended policy even if you change the global policy. **Custom** also starts from Default, so check any restrictions you rely on in your global policy.
+
+## Allow group14-sha1 for one router
+
+If key exchange fails and the router offers `diffie-hellman-group14-sha1`, check for a firmware update first. If you still need the older exchange, [RFC 9142](https://www.rfc-editor.org/rfc/rfc9142.html#section-3.4) recommends putting it last.
+
+1. Open the router’s **Edit host** screen, tap **Show advanced options** and set **Cryptographic policy** to **Custom**.
+2. Tap **Key exchange algorithms**. Under **Selection mode**, choose **Modify Default**.
+3. Tap `diffie-hellman-group14-sha1` and choose **Append (+)**. If the buttons are hidden, [swipe up inside the list](https://github.com/connectbot/connectbot/issues/2783) to reveal them below the selected exchange. Appending keeps the default exchanges ahead of the fallback.
+4. Check **Algorithm expression**. For a fresh custom policy it should read `+diffie-hellman-group14-sha1`. You can also type this expression directly. Preserve any existing rules you need.
+5. Scroll back up and tap **Show effective preference order** and check that the exchange appears last. Group 14 uses 2048 bits, so leave **Minimum DH bits** at its inherited default.
+6. Tap **Apply**, then the **Save host** check mark.
+
+### Check the connection and remove the exception
+
+Reconnect and open the terminal menu. Under **Connection info → SSH negotiation details**, check **Key exchange**.
+A stronger exchange can still win when both sides support it. If the error mentions a host key or cipher, changing key exchange alone won’t resolve it.
+
+After upgrading the router, return to **Cryptographic policy**, select **Use global setting**, save and reconnect.
+To keep other custom rules, change just the group14-sha1 entry to **Follow Default**, tap **Apply** and save the host.
