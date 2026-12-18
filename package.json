@@ -5,6 +5,7 @@
     "analyze": "next experimental-analyze",
     "analyze:export": "next experimental-analyze --output",
     "check:types": "tsc --noEmit --pretty",
+    "check:seo": "playwright test tests/seo --project=chromium",
     "check:deps": "knip",
     "dev": "next",
     "build": "next build",

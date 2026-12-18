@@ -83,3 +83,31 @@ npx serve ./out
 ```
 
 See [WebAuthn hosting](webauthn.md) for the independent passkey association deployment.
+
+## Search and sharing
+
+Give every MDX page a unique title and description in front matter and one
+visible H1. Describe the task and what readers can accomplish. Keep existing
+fragment links working with Nextra's `## New heading [#old-id]` syntax.
+The shared metadata helper uses the ConnectBot logo for link previews and
+the recording poster on watch pages.
+
+Run `pnpm build`, `pnpm exec playwright install chromium` and `pnpm check:seo`.
+The check reads the static export with JavaScript disabled. CI runs it before
+deployment. For a published recording, set `uploadDate` on its variant in
+`public/guides/index.json` to the first public release date (YYYY-MM-DD, UTC).
+Use the first successful production deployment containing the MP4. Leave
+unreleased recordings undated. They still appear in the video sitemap but
+gain VideoObject markup only once the date is known.
+
+After deployment, check the homepage, a guide and a dated watch page in
+Google's [Rich Results Test](https://search.google.com/test/rich-results).
+Use Search Console URL Inspection and the Sitemaps report to check the last
+successful fetch and selected canonicals. If a fetch fails, match its time
+and path to Cloudflare security events before changing crawler rules.
+
+Compare equal Search Console windows with matching filters. Track homepage
+position for Android SSH client searches, download and guide clicks, and
+video appearances. Track generative AI features separately to avoid double
+counting. Review a longer query history before prioritizing migration guides
+for people switching from JuiceSSH or Termius.

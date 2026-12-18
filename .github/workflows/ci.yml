@@ -58,6 +58,9 @@ jobs:
       - name: Install keyboard test browser
         run: pnpm exec playwright install --with-deps chromium
 
+      - name: Validate exported SEO metadata and links
+        run: pnpm check:seo
+
       - name: Keyboard browser tests
         run: pnpm exec playwright test tests/keyboards --project=chromium
 

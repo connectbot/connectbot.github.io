@@ -28,6 +28,7 @@ export type GuideVariant = {
   poster: string;
   webm: string;
   mp4: string;
+  uploadDate?: string;
   chapters: string;
   captions?: string;
   narrated: boolean;

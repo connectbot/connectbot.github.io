@@ -134,12 +134,6 @@ const config = {
   toc: {
     backToTop: true,
   },
-  head: (
-    <>
-      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-      <meta name="apple-mobile-web-app-title" content="ConnectBot" />
-    </>
-  ),
   primaryHue: {
     dark: 217,
     light: 224,

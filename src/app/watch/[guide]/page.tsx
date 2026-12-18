@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { JsonLd } from '@/components/JsonLd';
 import { guideVideos } from '@/guides/watch';
+import { pageMetadata, siteUrl } from '../../seo';
 
 type WatchPageProps = Readonly<{ params: Promise<{ guide: string }> }>;
 
@@ -21,20 +23,28 @@ async function getVideo(params: WatchPageProps['params']) {
 }
 
 export async function generateMetadata({ params }: WatchPageProps): Promise<Metadata> {
-  const { guide, path } = await getVideo(params);
-  return {
-    title: `Watch: ${guide.title}`,
-    description: guide.description,
-    alternates: { canonical: path },
-  };
+  const { guide, path, variant } = await getVideo(params);
+  return pageMetadata(path, `Watch: ${guide.title}`, guide.description, variant.poster);
 }
 
 export default async function WatchPage({ params }: WatchPageProps) {
   const { guide, variant } = await getVideo(params);
 
   return (
-    <main className="guide-watch">
+    <main id="nextra-skip-nav" className="guide-watch">
       <article>
+        {variant.uploadDate != null && (
+          <JsonLd data={{
+            '@type': 'VideoObject',
+            'name': guide.title,
+            'description': guide.description,
+            'thumbnailUrl': new URL(variant.poster, siteUrl).href,
+            'contentUrl': new URL(variant.mp4, siteUrl).href,
+            'duration': `PT${Math.round(variant.duration)}S`,
+            'uploadDate': variant.uploadDate,
+          }}
+          />
+        )}
         <h1>{guide.title}</h1>
         <video
           controls
