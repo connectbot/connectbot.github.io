@@ -1,10 +1,11 @@
 ---
 title: SSH key algorithms and biometric protection
+description: Compare ML-DSA-44/Ed25519, ML-DSA-87/P-384 and classical SSH login keys in ConnectBot. Check server compatibility and Android Keystore support.
 ---
 
 # SSH key algorithms and biometric protection
 
-Written for **ConnectBot v1.12.0**. The passkey section covers separate development builds.
+Written for **ConnectBot v1.12.1**. The passkey section covers separate development builds.
 
 This page covers **login keys**. You can keep your current login key and still use [post-quantum SSH key exchange and server host keys](/guides/post-quantum-ssh/).
 
@@ -17,6 +18,7 @@ Two separate choices matter: **which algorithm your server accepts**, and **how 
 | Algorithm | What it means | Biometric-protected key generation in ConnectBot |
 | --- | --- | --- |
 | **ML-DSA-44/Ed25519** | A hybrid signature combining post-quantum ML-DSA-44 and classical Ed25519. Requires a compatible device provider and a server accepting `ssh-mldsa44-ed25519`. | No. Protect this software key with a passphrase. |
+| **ML-DSA-87/P-384** | Combines ML-DSA-87 and ECDSA on the P-384 curve. ConnectBot 1.12.1 can generate, import and use these keys with a compatible provider and a server accepting `ssh-mldsa87-p384`. OpenSSH has not yet released support for this algorithm. | No. Protect this software key with a passphrase. |
 | **RSA** | A widely supported algorithm with a configurable key size. Modern SSH servers can use RSA with SHA-256 or SHA-512 signatures. | Yes, when you enable fingerprint protection while generating the key. |
 | **EC / ECDSA** | Elliptic-curve keys using the NIST P-256, P-384, or P-521 curves. Choose **ECDSA** in the key generator. | Yes, when you enable fingerprint protection while generating the key. |
 | **Ed25519** | A fixed-size elliptic-curve signature algorithm in the EdDSA family. It is a separate algorithm from ECDSA. | No. ConnectBot stores these as software keys. |
@@ -36,7 +38,7 @@ ConnectBot has three distinct controls:
 | **Confirm before use** | Asks whether ConnectBot may use the key. This is an app-level confirmation, not biometric authentication or Android Keystore storage. |
 | **Fingerprint protection** | Generates an RSA or EC private key inside Android Keystore and requires biometric authentication for its use. The private key cannot be exported from Keystore. |
 
-**A password or confirmation prompt does not make a software key an Android Keystore key.** In the current implementation, ML-DSA-44/Ed25519, Ed25519 and DSA can use passphrases and confirmation prompts, but they do not use ConnectBot's biometric unlock path.
+**A password or confirmation prompt does not make a software key an Android Keystore key.** In the current implementation, both hybrid algorithms, Ed25519 and DSA can use passphrases and confirmation prompts, but they do not use ConnectBot's biometric unlock path.
 
 RSA and EC keys can also be ordinary software keys. Choosing one of these algorithms alone does not enable Keystore protection; you must enable **Fingerprint protection** when generating the key. Importing an existing RSA or EC private key does not automatically convert it into a Keystore key.
 
@@ -98,15 +100,15 @@ separately in the provider if you no longer need it.
 ## Which should I choose?
 
 - **Want biometric-enforced, non-exportable storage?** Generate an RSA or EC key with fingerprint protection enabled, using parameters supported by your device and server.
-- **Want a hybrid login key?** Choose ML-DSA-44/Ed25519 if your device and server support it. Keep another working credential until you have tested the new key.
+- **Want a hybrid login key?** For [OpenSSH 10.6](https://www.openssh.org/txt/release-10.6), choose ML-DSA-44/Ed25519 if your device and server support it. Choose ML-DSA-87/P-384 only after confirming server support. Keep another working credential until you have tested the new key.
 - **Want a software key for a modern server?** Consider Ed25519 if your server accepts it, and protect the private key with a passphrase.
 - **Need to move a key between devices?** Use an exportable software key and protect any copies. A Keystore private key cannot be transferred.
 - **Connecting to an older server?** Check its accepted algorithms; use RSA where supported rather than creating a new DSA key.
 
 ## Implementation references
 
-The software-key and Keystore behavior described above is for **v1.12.0**; the passkey section describes development builds. These source references explain the v1.12.0 implementation:
+The software-key and Keystore behavior described above is for **v1.12.1**; the passkey section describes development builds. These source references explain the v1.12.1 implementation:
 
-- [BiometricKeyManager.kt](https://github.com/connectbot/connectbot/blob/v1.12.0/app/src/main/java/org/connectbot/util/BiometricKeyManager.kt): supported algorithms, Keystore generation, and authentication window.
-- [GeneratePubkeyViewModel.kt](https://github.com/connectbot/connectbot/blob/v1.12.0/app/src/main/java/org/connectbot/ui/screens/generatepubkey/GeneratePubkeyViewModel.kt): software versus Keystore storage and backup settings.
-- [SSH.kt](https://github.com/connectbot/connectbot/blob/v1.12.0/app/src/main/java/org/connectbot/transport/SSH.kt): separate biometric, passphrase, and confirmation paths.
+- [BiometricKeyManager.kt](https://github.com/connectbot/connectbot/blob/v1.12.1/app/src/main/java/org/connectbot/util/BiometricKeyManager.kt): supported algorithms, Keystore generation, and authentication window.
+- [GeneratePubkeyViewModel.kt](https://github.com/connectbot/connectbot/blob/v1.12.1/app/src/main/java/org/connectbot/ui/screens/generatepubkey/GeneratePubkeyViewModel.kt): software versus Keystore storage and backup settings.
+- [SSH.kt](https://github.com/connectbot/connectbot/blob/v1.12.1/app/src/main/java/org/connectbot/transport/SSH.kt): separate biometric, passphrase, and confirmation paths.

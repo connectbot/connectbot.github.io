@@ -1,6 +1,6 @@
 ---
 title: Post-Quantum SSH on Android with ConnectBot
-description: Check ML-KEM-768/X25519 or SNTRUP761/X25519 key exchange and ML-DSA-44/Ed25519 host keys in ConnectBot 1.12 for Android.
+description: Check ML-KEM-768/X25519 or SNTRUP761/X25519 key exchange and compare ML-DSA-44/Ed25519 and ML-DSA-87/P-384 SSH keys in ConnectBot for Android.
 ---
 
 import { JsonLd } from '@/components/JsonLd';
@@ -15,7 +15,7 @@ import { JsonLd } from '@/components/JsonLd';
 
 # Post-Quantum SSH on Android with ConnectBot
 
-[ConnectBot](/download/) is an open-source SSH client for Android. ConnectBot 1.12 adds **ML-DSA-44/Ed25519** signatures for server host keys and user authentication on compatible devices and servers. You can use **ML-KEM-768/X25519** or **SNTRUP761/X25519** key exchange with your existing login key or password.
+[ConnectBot](/download/) is an open-source SSH client for Android. ConnectBot 1.12 supports **ML-DSA-44/Ed25519** signatures for server host keys and user authentication. Starting with 1.12.1, you can also generate, import and use **ML-DSA-87/P-384** login keys on compatible devices and servers. You can use **ML-KEM-768/X25519** or **SNTRUP761/X25519** key exchange with your existing login key or password.
 
 ## How do I check my SSH connection?
 
@@ -26,6 +26,7 @@ In an open SSH terminal, open the menu and choose **Connection info**. Under **S
 | Key exchange | `mlkem768x25519-sha256` | Combines ML-KEM-768 and X25519 to establish a shared secret for this connection. |
 | Key exchange | `sntrup761x25519-sha512` | Combines Streamlined NTRU Prime (SNTRUP761) and X25519 to establish the shared secret. |
 | Server host key | `ssh-mldsa44-ed25519` | Combines ML-DSA-44 and Ed25519 signatures to verify the server's identity against a trusted key. |
+| Server host key | `ssh-mldsa87-p384` | Combines ML-DSA-87 and ECDSA on the P-384 curve to verify the server’s identity. |
 
 Read the two labels independently. For example, you might see **PQ Hybrid** beside `mlkem768x25519-sha256` and **Classical** beside `ssh-ed25519`. That connection uses hybrid key exchange and a classical server signature. The check mark identifies a post-quantum algorithm. You still need to verify the server’s fingerprint when you first connect.
 
@@ -43,7 +44,9 @@ ML-KEM and ML-DSA are standardized in [NIST FIPS 203 (ML-KEM)](https://csrc.nist
 
 [OpenSSH added ML-KEM-768/X25519 in 9.9](https://www.openssh.org/pq.html) and made it the preferred exchange in 10.0. [OpenSSH 10.6](https://www.openssh.org/txt/release-10.6) enabled the current `ssh-mldsa44-ed25519` signature format. Earlier experimental keys with the `@openssh.com` suffix are incompatible.
 
-A server needs a configured hybrid host key to offer that signature. Existing connections may prefer a previously trusted key. Verify new fingerprints with your administrator through a separate trusted channel. Keep your trusted entries if you see an unexpected change and investigate before reconnecting.
+**OpenSSH has not yet released support for `ssh-mldsa87-p384`.** As of [OpenSSH 10.6 and Portable OpenSSH 10.6p2](https://www.openssh.org/releasenotes.html), choose **ML-DSA-44/Ed25519** for OpenSSH servers that accept hybrid keys. Use **ML-DSA-87/P-384** only if your server explicitly supports it.
+
+A server needs a configured hybrid host key to offer a hybrid signature. Existing connections may prefer a previously trusted key. Verify new fingerprints with your administrator through a separate trusted channel. Keep your trusted entries if you see an unexpected change and investigate before reconnecting.
 
 ### For server administrators
 
@@ -71,7 +74,9 @@ Reconnect and check **Connection info** after changing a policy. If negotiation 
 
 ### Why are hybrid keys unavailable on my phone?
 
-If post-quantum keys are greyed out in the Google Play build, check for a **Google Play system update** even if Android shows a green check mark.
+ConnectBot 1.12.1 checks each hybrid key type separately. If your cryptography provider lacks support, the key generator greys out **ML-DSA-44/Ed25519** or hides **ML-DSA-87/P-384**.
+
+In the Google Play build, check for a **Google Play system update** even if Android shows a green check mark.
 
 1. Open **Settings → Security and privacy → Updates → Google Play system update**. If the menus differ, search Settings for **Google Play system update**.
 2. Install any available update and restart your phone if prompted.
@@ -91,6 +96,6 @@ Hybrid keys and signatures exchange more data during setup. The impact depends o
 
 ## Implementation references
 
-- [ConnectBot SSH negotiation and host verification](https://github.com/connectbot/connectbot/blob/v1.12.0/app/src/main/java/org/connectbot/transport/SSH.kt)
-- [SSH library algorithms](https://github.com/connectbot/cbssh/blob/ab6c23965ce5a2b5e0972aa1fb593f8f49b4dd96/sshlib/src/main/kotlin/org/connectbot/sshlib/crypto/Algorithms.kt)
-- [SSH library policy presets](https://github.com/connectbot/cbssh/blob/ab6c23965ce5a2b5e0972aa1fb593f8f49b4dd96/sshlib/src/main/kotlin/org/connectbot/sshlib/SshCryptoPolicy.kt)
+- [ConnectBot SSH negotiation and host verification](https://github.com/connectbot/connectbot/blob/v1.12.1/app/src/main/java/org/connectbot/transport/SSH.kt)
+- [SSH library algorithms](https://github.com/connectbot/cbssh/blob/v0.6.15/sshlib/src/main/kotlin/org/connectbot/sshlib/crypto/Algorithms.kt)
+- [SSH library policy presets](https://github.com/connectbot/cbssh/blob/v0.6.15/sshlib/src/main/kotlin/org/connectbot/sshlib/SshCryptoPolicy.kt)
