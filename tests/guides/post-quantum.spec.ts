@@ -9,26 +9,26 @@ for (const width of [390, 1200]) {
     await page.goto('/');
 
     await expect(page.getByText('Post-Quantum SSH is here.')).toBeVisible();
-    expect(JSON.parse(await page.locator(jsonLd).innerText())).toMatchObject({
+    expect((await page.locator(jsonLd).allTextContents()).map(text => JSON.parse(text) as unknown)).toContainEqual(expect.objectContaining({
       '@context': 'https://schema.org',
       '@type': 'SoftwareApplication',
       'url': await page.locator('link[rel="canonical"]').getAttribute('href'),
       'description': await page.locator('meta[name="description"]').getAttribute('content'),
       'name': 'ConnectBot',
-    });
+    }));
 
     await page.getByRole('link', { name: /Learn how it works/ }).click();
 
     await expect(page).toHaveURL(guide);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://connectbot.org${guide}`);
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', /Post-Quantum SSH/);
-    expect(JSON.parse(await page.locator(jsonLd).innerText())).toMatchObject({
+    expect((await page.locator(jsonLd).allTextContents()).map(text => JSON.parse(text) as unknown)).toContainEqual(expect.objectContaining({
       '@context': 'https://schema.org',
       '@type': 'TechArticle',
       'url': await page.locator('link[rel="canonical"]').getAttribute('href'),
       'description': await page.locator('meta[name="description"]').getAttribute('content'),
       'headline': await page.getByRole('heading', { level: 1 }).innerText(),
-    });
+    }));
     await expect(page.getByRole('table')).toContainText('ssh-mldsa44-ed25519');
     await expect(page.getByRole('table')).toContainText('ssh-mldsa87-p384');
     await expect(page.getByText(/OpenSSH has not yet released support/)).toBeVisible();

@@ -15,6 +15,7 @@ import { HeaderSearch } from '@/components/HeaderSearch';
 import { MobileNavigation } from '@/components/MobileNavigation';
 import { SupportLink } from '@/components/SupportLink';
 import themeConfig from '@/theme.config';
+import { siteUrl } from './seo';
 import './styles.css';
 
 // Preload fonts, but keep the fallback for this visit if a font arrives too late.
@@ -54,7 +55,7 @@ export const metadata: Metadata = {
     absolute: '',
     template: '%s | ConnectBot',
   },
-  metadataBase: new URL('https://connectbot.org'),
+  metadataBase: new URL(siteUrl),
   appleWebApp: {
     title: 'ConnectBot',
   },
@@ -94,9 +95,7 @@ const RootLayout: FC<LayoutProps> = async ({ children }) => {
           hue: themeConfig.primaryHue,
           saturation: themeConfig.primarySaturation,
         }}
-      >
-        {themeConfig.head}
-      </Head>
+      />
       <body>
         <Layout
           navbar={navbar}

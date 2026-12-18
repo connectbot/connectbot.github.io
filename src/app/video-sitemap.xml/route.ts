@@ -1,9 +1,8 @@
 import { SitemapBuilder } from 'next-sitemap';
 import { guideVideos } from '@/guides/watch';
+import { siteUrl } from '../seo';
 
 export const dynamic = 'force-static';
-
-const siteUrl = 'https://connectbot.org';
 
 export function GET() {
   const entries = guideVideos.map(({ guide, variant, path }) => ({

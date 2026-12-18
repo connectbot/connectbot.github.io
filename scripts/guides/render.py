@@ -137,6 +137,10 @@ def publish(directory, manifest):
         shutil.rmtree(directory)
     index_path = PUBLIC / "index.json"
     index = json.loads(index_path.read_text()) if index_path.exists() else {"schemaVersion": 1, "variants": []}
+    # Keep the original publication date when regenerating the same recording.
+    for previous in index["variants"]:
+        if previous.get("mp4") == manifest.get("mp4") and previous.get("uploadDate"):
+            manifest["uploadDate"] = previous["uploadDate"]
     index["variants"] = [v for v in index["variants"] if v["id"] != manifest["id"]] + [manifest]
     index["variants"].sort(key=lambda v: v["id"])
     write_json(index_path, index, mode=0o644)
