@@ -58,7 +58,7 @@ Use your distribution's host key management process to add a supported hybrid ke
 
 No. You can use hybrid key exchange and verify a hybrid host key while signing in with an existing credential.
 
-To also use a hybrid login key, choose **ML-DSA-44/Ed25519** in the key generator when available. Protect the private key with a passphrase. Add the public key to your account's `authorized_keys` alongside your existing key, select the new key for the host and test a separate session before removing old access. See [choosing SSH keys and biometric protection](/guides/ssh-keys/).
+To use a hybrid login key, choose the algorithm your server accepts in the key generator. Protect the private key with a passphrase. Add the public key to your account's `authorized_keys` alongside your existing key, select the new key for the host and test a separate session before removing old access. See [choosing SSH keys and biometric protection](/guides/ssh-keys/).
 
 ## Can I require post-quantum key exchange?
 
