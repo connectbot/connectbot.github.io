@@ -62,7 +62,7 @@ To use a hybrid login key, choose the algorithm your server accepts in the key g
 
 ## Can I require post-quantum key exchange?
 
-Search Settings for **SSH cryptographic policy**, or edit one host's **Cryptographic policy** to limit the change to that server.
+[Edit the SSH cryptographic policy](/guides/ssh-cryptographic-policy/) in Settings or override it for one host.
 
 - **Default** allows hybrid exchange and compatible classical alternatives.
 - **Future** requires hybrid exchange, 256-bit encryption keys and stronger RSA and DH parameters. It can prevent connections to older servers. Classical host keys can still be accepted.
