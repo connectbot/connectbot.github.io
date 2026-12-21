@@ -60,6 +60,6 @@
     "pagefind": "1.6.0",
     "tsx": "4.23.16",
     "typescript": "npm:@typescript/typescript6@6.0.2",
-    "wrangler": "4.175.0"
+    "wrangler": "4.176.0"
   }
 }
