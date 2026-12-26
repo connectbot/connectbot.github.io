@@ -1,7 +1,7 @@
 import type { MetaRecord } from 'nextra';
 
 const meta: MetaRecord = {
-  index: {
+  'index': {
     type: 'page',
     display: 'hidden',
     theme: {
@@ -10,38 +10,44 @@ const meta: MetaRecord = {
       copyPage: false,
     },
   },
-  guides: {
+  'guides': {
     title: 'Guides',
     type: 'doc',
   },
-  features: {
+  'features': {
     title: 'Guides',
     type: 'page',
     href: '/guides/',
   },
-  keyboards: {
+  'keyboards': {
     title: 'Keyboards',
     display: 'hidden',
     type: 'page',
     theme: { layout: 'full', sidebar: false, toc: false },
   },
-  bugs: {
+  'bugs': {
     title: 'Help',
     type: 'page',
   },
-  download: {
+  'download': {
     title: 'Download',
     type: 'page',
   },
-  about: {
+  'about': {
     title: 'About',
     type: 'page',
   },
-  privacy: {
+  'ssh-verification': {
+    title: 'SSH verification',
+    type: 'page',
+    display: 'hidden',
+    theme: { typesetting: 'article' },
+  },
+  'privacy': {
     title: 'Privacy Policy',
     display: 'hidden',
   },
-  404: {
+  '404': {
     display: 'hidden',
   },
 };

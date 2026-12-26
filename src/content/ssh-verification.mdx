@@ -1,0 +1,105 @@
+---
+title: How we test and verify ConnectBot’s SSH library
+description: A real SSH reply race shows what tests and formal proofs establish about CBSSH 0.6.17, how the checks reach the released code, and where the guarantees end.
+---
+
+# How we test and verify ConnectBot’s SSH library
+
+Suppose you ask an SSH server to open a shell. The server replies “success” while your request is still waiting in the client’s queue. Should the client tell you that the shell started?
+
+**No.** That reply arrived too early to belong to your request. An earlier version of [CBSSH](https://github.com/connectbot/cbssh), ConnectBot’s SSH library, could accept it. The [0.6.17 release](https://github.com/connectbot/cbssh/releases/tag/v0.6.17) fixed this and several other problems involving the order of events.
+
+For some decisions like this one, we can go beyond testing examples. We use formal verification to prove precise rules about the compiled code, then check that the release contains the code we examined.
+
+## Which request owns the reply?
+
+An [SSH channel reply](https://www.rfc-editor.org/rfc/rfc4254.html#section-5.4) identifies a channel but carries no request number. CBSSH allows one request awaiting a reply at a time on that channel.
+
+During a key exchange, the client may hold a reply for later processing. By the time it processes the reply, the writer may have picked up a request that was still queued when the reply arrived. Checking only at processing time can make an early reply look legitimate.
+
+CBSSH now checks who owns the reply when the protocol reader first sees it. These [regression tests](https://github.com/connectbot/cbssh/blob/v0.6.17/sshlib/src/test/kotlin/org/connectbot/sshlib/client/ConnectionBackpressureTest.kt#L519-L630) illustrate why the timing matters.
+
+| When the reader sees the reply | What CBSSH does |
+| --- | --- |
+| The request is still queued. | Treats the reply as a protocol error, even if a key exchange delays processing. |
+| The writer selected the request and the server replied before the local write finished. | Remembers the reply. The caller can see success only after the write also succeeds. |
+
+Waiting for the local write to finish before accepting any reply would reject the second case. A fast server can legitimately answer that quickly.
+
+## Verification results for CBSSH 0.6.17
+
+These [release results](https://github.com/connectbot/cbssh/actions/runs/51990887555) cover the scenarios and requirements we chose to check. The rows overlap. A single scenario can exercise several transitions and produce several observable effects.
+
+<div className="verification-results">
+
+| Check | Count | Scope |
+| --- | ---: | --- |
+| Kotlin tests passed | 619 | 37 verification test classes, 0 skips |
+| Requirements at [L4+](https://github.com/connectbot/cbssh/blob/v0.6.17/sshlib/src/test/resources/tla/PROOF_STRATEGY.md#evidence-levels) | 60/60 | [SSH and SFTP register](https://github.com/connectbot/cbssh/blob/v0.6.17/sshlib/src/test/resources/tla/requirements.tsv) |
+| Kotlin scenarios matching TLA+ | 2,925 | Includes 443 coroutine schedules |
+| Transitions matched | 13,802 | 3,743 effects checked, 0 mismatches |
+| Fault detection checks passed | 307/307 | TLA+ suite, including 108 Kotlin mutations |
+| JVM methods checked with Lean | 51 | 9 for channel requests, 42 for other rules |
+| JVM results matching the interpreter | 1,330 | 611 channel request cases, 719 other cases |
+| Channel histories matched | 209 | 1,497 observations on the release JAR |
+| CryptoVerif queries proved | 126 | 92 project queries and 34 upstream queries in 20 runs |
+| Kotlin crypto trials passed | 135 | 8,883 observations across 9 profiles |
+| Key changes tested | 2 | Same connection, first switch covered by the proof |
+| Crypto mutations detected | 405/405 | Kotlin changes in both traffic directions |
+| Release JAR hashes matched | 2/2 | All 12 verification groups agreed |
+
+</div>
+
+## How we check the behavior
+
+### Testing the client
+
+Unit tests check individual decisions. Integration tests exercise the client against [OpenSSH, Dropbear and AsyncSSH](https://github.com/connectbot/cbssh/blob/v0.6.17/docs/agents/testing.md#test-servers). We also use a test server and a transport we can pause. That lets a test send a reply and close a channel in a precise order that would be hard to reproduce on a live network.
+
+### Exploring different orders of events with TLA+
+
+We write down which actions are allowed and what the caller and peer should observe. A model checker explores a finite set of possibilities. We replay scenarios against the Kotlin client and compare the results, including cases where no packet or callback should occur.
+
+L4+ is our project’s standard for agreement within declared limits. We vary when concurrent tasks get to run and check what happens at each step. We also deliberately break a rule in a test copy and require the checks to catch the expected difference. We call these changes mutations. People choose the requirements, schedules and mistakes to try. A case we missed can still hide a bug.
+
+### Proving rules about compiled code with Lean
+
+We extract instructions from selected methods in the library’s Java archive (JAR). We interpret them in a model of the Java Virtual Machine (JVM) and compare the interpreter with a real JVM on concrete inputs.
+
+For [channel requests](https://github.com/connectbot/cbssh/blob/v0.6.17/sshlib/src/test/channel-refinement/README.md), Lean checks a mathematical proof that the entire sequence of visible events agrees with an independent specification. This holds for every finite and infinite schedule in our model, including cancellation, shutdown and replies held during key exchange.
+
+That proof relies on the surrounding code to deliver events as modeled. For example, the reader must preserve the identity of a buffered reply. The proof also allows a server to remain silent forever. It gives no unconditional guarantee that a request will finish.
+
+Another [proof covers SFTP request numbers](https://github.com/connectbot/cbssh/blob/v0.6.17/sshlib/src/test/bytecode/Sftp.lean#L74-L121). Provided the caller serializes allocations and preserves the counter, one session can issue all 4,294,967,296 possible numbers without reusing one. It then refuses further requests. We can check that rule without running four billion file operations.
+
+### Checking cryptographic protocol models with CryptoVerif
+
+Under [explicit assumptions](https://github.com/connectbot/cbssh/blob/v0.6.17/sshlib/src/test/cryptoverif/PROOF_STRATEGY.md), selected models connect hybrid key exchange, key installation and encrypted traffic. They establish confidentiality for equal-length messages and require each accepted message to have a distinct matching send.
+
+We compare the Kotlin client with the models as it installs keys and exchanges encrypted messages. Extending the proof across repeated key changes on the same connection remains open.
+
+## What reaches the release?
+
+Before publication, the release build compares the SHA-256 hashes of the `sshlib` and `protocol` JARs with the hashes recorded during verification. This ties the checks to the [files you can download](https://github.com/connectbot/cbssh/releases/tag/v0.6.17). The [compiled-code proofs](https://github.com/connectbot/cbssh/blob/v0.6.17/sshlib/src/test/bytecode/README.md) cover selected methods within them.
+
+<details>
+<summary>Check the 0.6.17 JARs yourself</summary>
+
+Run `sha256sum protocol-0.6.17.jar sshlib-0.6.17.jar` in the download directory. The [verification report](https://github.com/connectbot/cbssh/actions/runs/51990887555/job/160751100279) recorded these values.
+
+```text
+a413fb18a40878d1c77fd7ebde6d61e261a7ceefa645b343b5940503f7195f76  protocol-0.6.17.jar
+aa16a36093c0cd8d07dfd40b50c3e582b9bfc19b386e127fe200cdb7df42d2e7  sshlib-0.6.17.jar
+```
+
+To check who built the files and from which source, follow the [build provenance instructions](https://github.com/connectbot/cbssh/blob/v0.6.17/docs/BUILD_PROVENANCE.md#verify-a-downloaded-release).
+
+</details>
+
+The WebAuthn extension and Android’s conversion of Java bytecode are outside that comparison. To check the app installed on your phone, see [Verify your ConnectBot installation](/guides/verify-installation/).
+
+## What remains open?
+
+There is no proof that every execution of the Android app follows the SSH specification, or that the library is free of bugs. We still rely on the runtime, cryptographic providers and the assumptions in each model. The proofs do not establish constant-time execution, resistance to all side channels or the correctness of every supported algorithm.
+
+One useful way to review this work is to pick a behavior you depend on. Find it in the [requirements register](https://github.com/connectbot/cbssh/blob/v0.6.17/sshlib/src/test/resources/tla/requirements.tsv), then ask which ordering of events might be missing. The [open questions](https://github.com/connectbot/cbssh/blob/v0.6.17/sshlib/src/test/resources/tla/PROOF_STRATEGY.md#open-obligations) include interrupted authentication, overlapping key changes and concurrent file transfers.
