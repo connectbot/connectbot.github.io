@@ -26,6 +26,24 @@ article p {
   margin: 0.75rem 0;
 }
 
+.verification-results table {
+  font-family: var(--font-source-sans), Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.verification-results td:nth-child(2) {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+@media (width < 30rem) {
+  .verification-results :is(th, td) {
+    padding-inline: 0.375rem;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+}
+
 .footer-link {
   opacity: 0.7;
   transition: opacity 0.2s ease-in-out;
